@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timer événement</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --line: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: rgba(17, 24, 39, 0.98);
+      padding: 20px;
+      overflow: auto;
+      height: 100vh;
+    }
+
+    .preview {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #e5e7eb;
+    }
+
+    .block {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    h1, h2, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      background: #475569;
+    }
+
+    .btn-green { background: var(--accent); color: #052e16; }
+    .btn-blue { background: var(--accent-2); color: #082f49; }
+    .btn-orange { background: var(--warning); color: #451a03; }
+    .btn-red { background: var(--danger); color: white; }
+    .btn-dark { background: #374151; color: white; }
+
+    .actions, .actions-3, .actions-4 {
+      display: grid;
+      gap: 10px;
+    }
+
+    .actions { grid-template-columns: repeat(2, 1fr); }
+    .actions-3 { grid-template-columns: repeat(3, 1fr); }
+    .actions-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .separator {
+      height: 1px;
+      background: var(--line);
+      margin: 12px 0;
+    }
+
+    .preset-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .preset-item {
+      border: 1px solid var(--line);
+      background: rgba(31, 41, 55, 0.6);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .preset-title {
+      font-weight: 700;
+    }
+
+    .preset-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.08);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .timer-screen {
+      width: 100%;
+      max-width: 1200px;
+      text-align: center;
+      display: grid;
+      gap: 18px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .phase {
+      font-size: clamp(28px, 4vw, 52px);
+      color: #111827;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 800;
+    }
+
+    .phase.break {
+      color: #dc2626;
+    }
+
+    .round-label {
+      font-size: clamp(20px, 3vw, 40px);
+      color: #111827;
+      font-weight: 700;
+    }
+
+    .time {
+      font-size: clamp(110px, 20vw, 320px);
+      line-height: 0.9;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #000000;
+    }
+
+    .status {
+      font-size: clamp(18px, 2vw, 28px);
+      color: #374151;
+      min-height: 1.5em;
+    }
+
+    .footer-note {
+      font-size: clamp(14px, 1.6vw, 24px);
+      color: #6b7280;
+    }
+
+    .display-only {
+      width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      color: #000000;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      overflow: hidden;
+    }
+
+    .display-only .timer-screen {
+      max-width: none;
+      width: 100%;
+    }
+
+    .display-only .phase {
+      font-size: clamp(32px, 4vw, 56px);
+      color: #111111;
+    }
+
+    .display-only .phase.break {
+      color: #dc2626;
+    }
+
+    .display-only .round-label {
+      font-size: clamp(28px, 3vw, 46px);
+      color: #111111;
+    }
+
+    .display-only .time {
+      font-size: clamp(140px, 24vw, 360px);
+      color: #000000;
+    }
+
+    .display-only .status {
+      font-size: clamp(20px, 2vw, 30px);
+      color: #444444;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .preview {
+        min-height: 70vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="controlApp" class="app hidden">
+    <aside class="sidebar">
+      <div class="block">
+        <h1>Timer événement</h1>
+        <p class="muted">
+          Vue réglages sur le PC, vue affichage dans une seconde fenêtre pour le rétroprojecteur.
+        </p>
+        <div class="actions">
+          <button id="openDisplayBtn" class="btn-blue">Ouvrir la fenêtre d’affichage</button>
+          <button id="toggleHelpBtn" class="btn-dark">Aide raccourcis</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Configuration</h2>
+        <div class="grid grid-2">
+          <div>
+            <label for="eventName">Nom affiché</label>
+            <input id="eventName" type="text" value="Événement" />
+          </div>
+          <div>
+            <label for="roundsCount">Nombre de rounds</label>
+            <input id="roundsCount" type="number" min="1" max="99" value="3" />
+          </div>
+          <div>
+            <label for="roundMinutes">Minutes par round</label>
+            <input id="roundMinutes" type="number" min="0" max="120" value="2" />
+          </div>
+          <div>
+            <label for="roundSeconds">Secondes par round</label>
+            <input id="roundSeconds" type="number" min="0" max="59" value="0" />
+          </div>
+          <div>
+            <label for="breakMinutes">Minutes de pause</label>
+            <input id="breakMinutes" type="number" min="0" max="120" value="1" />
+          </div>
+          <div>
+            <label for="breakSeconds">Secondes de pause</label>
+            <input id="breakSeconds" type="number" min="0" max="59" value="0" />
+          </div>
+        </div>
+        <div class="separator"></div>
+        <div class="actions">
+          <button id="applyConfigBtn" class="btn-green">Appliquer</button>
+          <button id="resetSessionBtn" class="btn-red">Réinitialiser</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Contrôle</h2>
+        <div class="actions-3">
+          <button id="startBtn" class="btn-green">Start</button>
+          <button id="pauseBtn" class="btn-orange">Pause</button>
+          <button id="resumeBtn" class="btn-blue">Reprendre</button>
+        </div>
+        <div style="height:10px"></div>
+        <div class="actions-4">
+          <button id="prevBtn" class="btn-dark">Round -</button>
+          <button id="nextBtn" class="btn-dark">Round +</button>
+          <button id="breakBtn" class="btn-dark">Pause now</button>
+          <button id="roundBtn" class="btn-dark">Round now</button>
+        </div>
+        <div style="height:10px"></div>
+        <div class="actions">
+          <button id="add10Btn" class="btn-dark">+10 sec</button>
+          <button id="sub10Btn" class="btn-dark">-10 sec</button>
+        </div>
+        <div class="separator"></div>
+        <p id="liveStateText" class="muted">Statut : prêt</p>
+        <p id="liveRoundText" class="muted">Round : 1 / 3</p>
+      </div>
+
+      <div class="block">
+        <h2>Presets</h2>
+        <div class="grid grid-2">
+          <div>
+            <label for="presetName">Nom du preset</label>
+            <input id="presetName" type="text" placeholder="Ex: Boxe amateur" />
+          </div>
+          <div>
+            <label>Stockage</label>
+            <input type="text" value="Sauvegardé dans ce navigateur" disabled />
+          </div>
+        </div>
+        <div style="height:10px"></div>
+        <div class="actions">
+          <button id="savePresetBtn" class="btn-green">Sauvegarder preset</button>
+          <button id="loadDefaultsBtn" class="btn-dark">Ajouter presets exemples</button>
+        </div>
+        <div style="height:14px"></div>
+        <div id="presetList" class="preset-list"></div>
+      </div>
+
+      <div id="helpBox" class="block hidden">
+        <h2>Raccourcis clavier</h2>
+        <p class="small">Espace : pause / reprise</p>
+        <p class="small">Entrée : start</p>
+        <p class="small">Flèche droite : round suivant</p>
+        <p class="small">Flèche gauche : round précédent</p>
+        <p class="small">B : pause</p>
+        <p class="small">R : round</p>
+        <p class="small">+ : ajouter 10 sec</p>
+        <p class="small">- : retirer 10 sec</p>
+        <p class="small">F : ouvrir la fenêtre d’affichage</p>
+      </div>
+    </aside>
+
+    <main class="preview">
+      <div class="timer-screen">
+        <div class="tag">Aperçu de la fenêtre d’affichage</div>
+        <div id="previewEventName" class="phase">ÉVÉNEMENT</div>
+        <div id="previewRoundLabel" class="round-label">ROUND 1 / 3</div>
+        <div id="previewTime" class="time">02:00</div>
+        <div id="previewStatus" class="status">Prêt à démarrer</div>
+        <div class="footer-note">La vraie sortie rétroprojecteur s’ouvre dans une seconde fenêtre</div>
+      </div>
+    </main>
+  </div>
+
+  <div id="displayApp" class="display-only hidden">
+    <div class="timer-screen">
+      <div id="displayEventName" class="phase">ÉVÉNEMENT</div>
+      <div id="displayRoundLabel" class="round-label">ROUND 1 / 3</div>
+      <div id="displayTime" class="time">02:00</div>
+      <div id="displayStatus" class="status">Prêt à démarrer</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_PRESETS = 'event_timer_presets_v4';
+    const CHANNEL_NAME = 'event_timer_channel_v4';
+    const DISPLAY_PARAM = 'display';
+
+    const params = new URLSearchParams(window.location.search);
+    const isDisplayMode = params.get(DISPLAY_PARAM) === '1';
+
+    const defaultState = {
+      eventName: 'Événement',
+      totalRounds: 3,
+      roundDuration: 120,
+      breakDuration: 60,
+      currentRound: 1,
+      mode: 'round',
+      timeLeft: 120,
+      isRunning: false,
+      isPaused: false,
+      warned10: false
+    };
+
+    const state = {
+      ...defaultState,
+      timerInterval: null,
+      lastTickTs: null
+    };
+
+    const channel = 'BroadcastChannel' in window ? new BroadcastChannel(CHANNEL_NAME) : null;
+    const audioCtx = window.AudioContext
+      ? new AudioContext()
+      : (window.webkitAudioContext ? new webkitAudioContext() : null);
+
+    function formatTime(totalSeconds) {
+      const safe = Math.max(0, totalSeconds);
+      const minutes = Math.floor(safe / 60);
+      const seconds = safe % 60;
+      return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+    }
+
+    function getStatusText(snapshot) {
+      if (
+        !snapshot.isRunning &&
+        !snapshot.isPaused &&
+        snapshot.mode === 'round' &&
+        snapshot.timeLeft === snapshot.roundDuration &&
+        snapshot.currentRound === 1
+      ) {
+        return 'Prêt à démarrer';
+      }
+
+      if (snapshot.isPaused) {
+        return snapshot.mode === 'round' ? 'Round en pause' : 'Pause en cours';
+      }
+
+      if (snapshot.isRunning) {
+        return snapshot.mode === 'round' ? 'Round en cours' : 'Pause en cours';
+      }
+
+      if (snapshot.timeLeft === 0 && snapshot.mode === 'round' && snapshot.currentRound >= snapshot.totalRounds) {
+        return 'Terminé';
+      }
+
+      if (snapshot.mode === 'break') {
+        return 'Pause terminée, lancer le round manuellement';
+      }
+
+      return 'Round prêt';
+    }
+
+    function getSnapshot() {
+      return {
+        eventName: state.eventName,
+        totalRounds: state.totalRounds,
+        roundDuration: state.roundDuration,
+        breakDuration: state.breakDuration,
+        currentRound: state.currentRound,
+        mode: state.mode,
+        timeLeft: state.timeLeft,
+        isRunning: state.isRunning,
+        isPaused: state.isPaused,
+        warned10: state.warned10
+      };
+    }
+
+    function playBeep(config = {}) {
+      if (!audioCtx) return;
+
+      const {
+        frequency = 880,
+        duration = 0.18,
+        type = 'sine',
+        volume = 0.08
+      } = config;
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.value = frequency;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playStartSound() {
+      playBeep({ frequency: 880, duration: 0.12, type: 'square', volume: 0.06 });
+      setTimeout(() => playBeep({ frequency: 1174, duration: 0.14, type: 'square', volume: 0.06 }), 120);
+    }
+
+    function playWarningSound() {
+      playBeep({ frequency: 740, duration: 0.1, type: 'triangle', volume: 0.07 });
+      setTimeout(() => playBeep({ frequency: 740, duration: 0.1, type: 'triangle', volume: 0.07 }), 140);
+      setTimeout(() => playBeep({ frequency: 740, duration: 0.1, type: 'triangle', volume: 0.07 }), 280);
+    }
+
+    function playEndSound() {
+      playBeep({ frequency: 440, duration: 0.22, type: 'sawtooth', volume: 0.09 });
+      setTimeout(() => playBeep({ frequency: 330, duration: 0.28, type: 'sawtooth', volume: 0.09 }), 220);
+    }
+
+    function setupDisplayMode() {
+      document.getElementById('displayApp').classList.remove('hidden');
+
+      function renderDisplay(snapshot) {
+        const phaseEl = document.getElementById('displayEventName');
+        const roundEl = document.getElementById('displayRoundLabel');
+        const timeEl = document.getElementById('displayTime');
+        const statusEl = document.getElementById('displayStatus');
+
+        phaseEl.textContent = snapshot.mode === 'round' ? snapshot.eventName.toUpperCase() : 'PAUSE';
+        phaseEl.className = 'phase' + (snapshot.mode === 'break' ? ' break' : '');
+        roundEl.textContent = 'ROUND ' + snapshot.currentRound + ' / ' + snapshot.totalRounds;
+        timeEl.textContent = formatTime(snapshot.timeLeft);
+        statusEl.textContent = getStatusText(snapshot);
+      }
+
+      renderDisplay(defaultState);
+
+      if (channel) {
+        channel.onmessage = (event) => {
+          if (event.data && event.data.type === 'timer-update') {
+            renderDisplay(event.data.state);
+          }
+        };
+      }
+    }
+
+    function setupControlMode() {
+      document.getElementById('controlApp').classList.remove('hidden');
+
+      const els = {
+        eventName: document.getElementById('eventName'),
+        roundsCount: document.getElementById('roundsCount'),
+        roundMinutes: document.getElementById('roundMinutes'),
+        roundSeconds: document.getElementById('roundSeconds'),
+        breakMinutes: document.getElementById('breakMinutes'),
+        breakSeconds: document.getElementById('breakSeconds'),
+        applyConfigBtn: document.getElementById('applyConfigBtn'),
+        resetSessionBtn: document.getElementById('resetSessionBtn'),
+        startBtn: document.getElementById('startBtn'),
+        pauseBtn: document.getElementById('pauseBtn'),
+        resumeBtn: document.getElementById('resumeBtn'),
+        prevBtn: document.getElementById('prevBtn'),
+        nextBtn: document.getElementById('nextBtn'),
+        breakBtn: document.getElementById('breakBtn'),
+        roundBtn: document.getElementById('roundBtn'),
+        add10Btn: document.getElementById('add10Btn'),
+        sub10Btn: document.getElementById('sub10Btn'),
+        liveStateText: document.getElementById('liveStateText'),
+        liveRoundText: document.getElementById('liveRoundText'),
+        previewEventName: document.getElementById('previewEventName'),
+        previewRoundLabel: document.getElementById('previewRoundLabel'),
+        previewTime: document.getElementById('previewTime'),
+        previewStatus: document.getElementById('previewStatus'),
+        openDisplayBtn: document.getElementById('openDisplayBtn'),
+        toggleHelpBtn: document.getElementById('toggleHelpBtn'),
+        helpBox: document.getElementById('helpBox'),
+        presetName: document.getElementById('presetName'),
+        savePresetBtn: document.getElementById('savePresetBtn'),
+        loadDefaultsBtn: document.getElementById('loadDefaultsBtn'),
+        presetList: document.getElementById('presetList')
+      };
+
+      function getRoundDurationFromInputs() {
+        const min = Number(els.roundMinutes.value) || 0;
+        const sec = Number(els.roundSeconds.value) || 0;
+        return (min * 60) + sec;
+      }
+
+      function getBreakDurationFromInputs() {
+        const min = Number(els.breakMinutes.value) || 0;
+        const sec = Number(els.breakSeconds.value) || 0;
+        return (min * 60) + sec;
+      }
+
+      function syncInputsFromState() {
+        els.eventName.value = state.eventName;
+        els.roundsCount.value = state.totalRounds;
+        els.roundMinutes.value = Math.floor(state.roundDuration / 60);
+        els.roundSeconds.value = state.roundDuration % 60;
+        els.breakMinutes.value = Math.floor(state.breakDuration / 60);
+        els.breakSeconds.value = state.breakDuration % 60;
+      }
+
+      function render() {
+        const phaseText = state.mode === 'round' ? state.eventName.toUpperCase() : 'PAUSE';
+        const roundText = 'ROUND ' + state.currentRound + ' / ' + state.totalRounds;
+        const timeText = formatTime(state.timeLeft);
+        const statusText = getStatusText(state);
+
+        els.previewEventName.textContent = phaseText;
+        els.previewEventName.className = 'phase' + (state.mode === 'break' ? ' break' : '');
+
+        els.previewRoundLabel.textContent = roundText;
+        els.previewTime.textContent = timeText;
+        els.previewStatus.textContent = statusText;
+
+        els.liveStateText.textContent = 'Statut : ' + statusText;
+        els.liveRoundText.textContent = 'Round : ' + state.currentRound + ' / ' + state.totalRounds;
+      }
+
+      function broadcastState() {
+        if (channel) {
+          channel.postMessage({
+            type: 'timer-update',
+            state: getSnapshot()
+          });
+        }
+      }
+
+      function stopTimerLoop() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+        state.lastTickTs = null;
+      }
+
+      function resetWarningFlag() {
+        state.warned10 = state.timeLeft <= 10;
+      }
+
+      function handleRoundEnd() {
+        if (state.currentRound >= state.totalRounds) {
+          state.isRunning = false;
+          state.isPaused = false;
+          state.timeLeft = 0;
+          stopTimerLoop();
+          return;
+        }
+
+        state.mode = 'break';
+        state.timeLeft = state.breakDuration;
+        state.warned10 = state.timeLeft <= 10;
+      }
+
+      function handleBreakEnd() {
+        stopTimerLoop();
+        state.isRunning = false;
+        state.isPaused = false;
+        state.mode = 'round';
+        state.currentRound = Math.min(state.currentRound + 1, state.totalRounds);
+        state.timeLeft = state.roundDuration;
+        state.warned10 = false;
+      }
+
+      function startTimerLoop() {
+        stopTimerLoop();
+        state.lastTickTs = Date.now();
+
+        state.timerInterval = setInterval(() => {
+          const now = Date.now();
+          const elapsed = Math.floor((now - state.lastTickTs) / 1000);
+
+          if (elapsed < 1) return;
+
+          state.lastTickTs += elapsed * 1000;
+
+          const previousTime = state.timeLeft;
+          state.timeLeft = Math.max(0, state.timeLeft - elapsed);
+
+          if (!state.warned10 && previousTime > 10 && state.timeLeft <= 10 && state.timeLeft > 0) {
+            state.warned10 = true;
+            playWarningSound();
+          }
+
+          if (state.timeLeft <= 0) {
+            playEndSound();
+
+            if (state.mode === 'round') {
+              handleRoundEnd();
+            } else {
+              handleBreakEnd();
+            }
+          }
+
+          render();
+          broadcastState();
+        }, 200);
+      }
+
+      function startTimer() {
+        if (state.isRunning) return;
+
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+
+        state.isRunning = true;
+        state.isPaused = false;
+        resetWarningFlag();
+        playStartSound();
+        startTimerLoop();
+        render();
+        broadcastState();
+      }
+
+      function pauseTimer() {
+        if (!state.isRunning) return;
+
+        state.isRunning = false;
+        state.isPaused = true;
+        stopTimerLoop();
+        render();
+        broadcastState();
+      }
+
+      function resumeTimer() {
+        if (!state.isPaused) return;
+
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+
+        state.isRunning = true;
+        state.isPaused = false;
+        resetWarningFlag();
+        playStartSound();
+        startTimerLoop();
+        render();
+        broadcastState();
+      }
+
+      function applyConfig() {
+        state.eventName = (els.eventName.value || 'Événement').trim();
+        state.totalRounds = Math.max(1, Math.min(99, Number(els.roundsCount.value) || 1));
+        state.roundDuration = Math.max(1, getRoundDurationFromInputs());
+        state.breakDuration = Math.max(0, getBreakDurationFromInputs());
+
+        stopTimerLoop();
+        state.currentRound = 1;
+        state.mode = 'round';
+        state.timeLeft = state.roundDuration;
+        state.isRunning = false;
+        state.isPaused = false;
+        state.warned10 = false;
+
+        render();
+        broadcastState();
+      }
+
+      function resetSession() {
+        stopTimerLoop();
+        state.currentRound = 1;
+        state.mode = 'round';
+        state.timeLeft = state.roundDuration;
+        state.isRunning = false;
+        state.isPaused = false;
+        state.warned10 = false;
+
+        render();
+        broadcastState();
+      }
+
+      function forceNextRound() {
+        state.currentRound = Math.min(state.currentRound + 1, state.totalRounds);
+        state.mode = 'round';
+        state.timeLeft = state.roundDuration;
+        state.isRunning = false;
+        state.isPaused = false;
+        state.warned10 = false;
+
+        render();
+        broadcastState();
+      }
+
+      function forcePrevRound() {
+        state.currentRound = Math.max(1, state.currentRound - 1);
+        state.mode = 'round';
+        state.timeLeft = state.roundDuration;
+        state.isRunning = false;
+        state.isPaused = false;
+        state.warned10 = false;
+
+        render();
+        broadcastState();
+      }
+
+      function forceBreak() {
+        state.mode = 'break';
+        state.timeLeft = state.breakDuration;
+        state.isRunning = false;
+        state.isPaused = false;
+        state.warned10 = state.timeLeft <= 10;
+
+        render();
+        broadcastState();
+      }
+
+      function forceRound() {
+        state.mode = 'round';
+        state.timeLeft = state.roundDuration;
+        state.isRunning = false;
+        state.isPaused = false;
+        state.warned10 = false;
+
+        render();
+        broadcastState();
+      }
+
+      function addSeconds(value) {
+        state.timeLeft = Math.max(0, state.timeLeft + value);
+        state.warned10 = state.timeLeft <= 10;
+
+        render();
+        broadcastState();
+      }
+
+      function loadPresets() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_PRESETS);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function savePresets(presets) {
+        localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(presets));
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function renderPresetList() {
+        const presets = loadPresets();
+        els.presetList.innerHTML = '';
+
+        if (!presets.length) {
+          els.presetList.innerHTML = '<p class="small">Aucun preset sauvegardé.</p>';
+          return;
+        }
+
+        presets.forEach((preset) => {
+          const item = document.createElement('div');
+          item.className = 'preset-item';
+          item.innerHTML = `
+            <div class="preset-title">${escapeHtml(preset.name)}</div>
+            <div class="preset-meta">${escapeHtml(preset.eventName)}, ${preset.totalRounds} rounds, ${formatTime(preset.roundDuration)}, pause ${formatTime(preset.breakDuration)}</div>
+            <div class="actions">
+              <button class="btn-blue" data-load="${preset.id}">Charger</button>
+              <button class="btn-red" data-delete="${preset.id}">Supprimer</button>
+            </div>
+          `;
+
+          item.querySelector('[data-load]').addEventListener('click', () => applyPreset(preset.id));
+          item.querySelector('[data-delete]').addEventListener('click', () => deletePreset(preset.id));
+
+          els.presetList.appendChild(item);
+        });
+      }
+
+      function saveCurrentAsPreset() {
+        const name = (els.presetName.value || '').trim();
+
+        if (!name) {
+          alert('Donne un nom au preset.');
+          return;
+        }
+
+        const presets = loadPresets();
+
+        presets.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+          name,
+          eventName: (els.eventName.value || 'Événement').trim(),
+          totalRounds: Math.max(1, Number(els.roundsCount.value) || 1),
+          roundDuration: Math.max(1, getRoundDurationFromInputs()),
+          breakDuration: Math.max(0, getBreakDurationFromInputs())
+        });
+
+        savePresets(presets);
+        els.presetName.value = '';
+        renderPresetList();
+      }
+
+      function applyPreset(id) {
+        const preset = loadPresets().find(item => item.id === id);
+        if (!preset) return;
+
+        stopTimerLoop();
+
+        state.eventName = preset.eventName;
+        state.totalRounds = preset.totalRounds;
+        state.roundDuration = preset.roundDuration;
+        state.breakDuration = preset.breakDuration;
+        state.currentRound = 1;
+        state.mode = 'round';
+        state.timeLeft = state.roundDuration;
+        state.isRunning = false;
+        state.isPaused = false;
+        state.warned10 = false;
+
+        syncInputsFromState();
+        render();
+        broadcastState();
+      }
+
+      function deletePreset(id) {
+        savePresets(loadPresets().filter(item => item.id !== id));
+        renderPresetList();
+      }
+
+      function addDefaultPresets() {
+        const presets = loadPresets();
+        const map = new Map(presets.map(item => [item.id, item]));
+
+        [
+          { id: 'sample-1', name: 'Boxe 3x2', eventName: 'Boxe', totalRounds: 3, roundDuration: 120, breakDuration: 60 },
+          { id: 'sample-2', name: 'Boxe 3x3', eventName: 'Combat', totalRounds: 3, roundDuration: 180, breakDuration: 60 },
+          { id: 'sample-3', name: 'Circuit 10x45', eventName: 'Circuit', totalRounds: 10, roundDuration: 45, breakDuration: 15 }
+        ].forEach(item => map.set(item.id, item));
+
+        savePresets(Array.from(map.values()));
+        renderPresetList();
+      }
+
+      function openDisplayWindow() {
+        const url = new URL(window.location.href);
+        url.searchParams.set(DISPLAY_PARAM, '1');
+        window.open(url.toString(), 'event-timer-display', 'width=1280,height=800');
+      }
+
+      function togglePauseResume() {
+        if (state.isRunning) {
+          pauseTimer();
+          return;
+        }
+
+        if (state.isPaused) {
+          resumeTimer();
+          return;
+        }
+
+        startTimer();
+      }
+
+      els.applyConfigBtn.addEventListener('click', applyConfig);
+      els.resetSessionBtn.addEventListener('click', resetSession);
+      els.startBtn.addEventListener('click', startTimer);
+      els.pauseBtn.addEventListener('click', pauseTimer);
+      els.resumeBtn.addEventListener('click', resumeTimer);
+      els.prevBtn.addEventListener('click', forcePrevRound);
+      els.nextBtn.addEventListener('click', forceNextRound);
+      els.breakBtn.addEventListener('click', forceBreak);
+      els.roundBtn.addEventListener('click', forceRound);
+      els.add10Btn.addEventListener('click', () => addSeconds(10));
+      els.sub10Btn.addEventListener('click', () => addSeconds(-10));
+      els.openDisplayBtn.addEventListener('click', openDisplayWindow);
+      els.toggleHelpBtn.addEventListener('click', () => els.helpBox.classList.toggle('hidden'));
+      els.savePresetBtn.addEventListener('click', saveCurrentAsPreset);
+      els.loadDefaultsBtn.addEventListener('click', addDefaultPresets);
+
+      document.addEventListener('keydown', (event) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+        if (isTyping) return;
+
+        if (event.code === 'Space') {
+          event.preventDefault();
+          togglePauseResume();
+        }
+
+        if (event.code === 'Enter') {
+          event.preventDefault();
+
+          if (state.isPaused) {
+            resumeTimer();
+          } else {
+            startTimer();
+          }
+        }
+
+        if (event.key === 'ArrowRight') forceNextRound();
+        if (event.key === 'ArrowLeft') forcePrevRound();
+        if (event.key.toLowerCase() === 'b') forceBreak();
+        if (event.key.toLowerCase() === 'r') forceRound();
+        if (event.key === '+') addSeconds(10);
+        if (event.key === '-') addSeconds(-10);
+        if (event.key.toLowerCase() === 'f') openDisplayWindow();
+      });
+
+      syncInputsFromState();
+      renderPresetList();
+      render();
+      broadcastState();
+    }
+
+    if (isDisplayMode) {
+      setupDisplayMode();
+    } else {
+      setupControlMode();
+    }
+  </script>
+</body>
+</html>
