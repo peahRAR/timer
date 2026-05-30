@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Timer événement</title>
+
     <style>
         :root {
             --bg: #0f172a;
@@ -364,6 +365,7 @@
                 <p class="muted">
                     Vue réglages sur le PC, vue affichage dans une seconde fenêtre pour le rétroprojecteur.
                 </p>
+
                 <div class="actions">
                     <button id="openDisplayBtn" class="btn-blue">Ouvrir la fenêtre d’affichage</button>
                     <button id="toggleHelpBtn" class="btn-dark">Aide raccourcis</button>
@@ -383,105 +385,125 @@
                 <p class="small">F : ouvrir la fenêtre d’affichage</p>
             </div>
 
-            <!--Configuration-->
             <div class="block">
                 <h2>Configuration</h2>
+
                 <div class="grid grid-2">
                     <div>
                         <label for="eventName">Texte de secours</label>
-                        <input id="eventName" type="text" value="Événement" />
+                        <input id="eventName" type="text" value="The Challengers" />
                     </div>
+
                     <div>
                         <label for="roundsCount">Nombre de rounds</label>
                         <input id="roundsCount" type="number" min="1" max="99" value="3" />
                     </div>
+
                     <div>
                         <label for="roundMinutes">Minutes par round</label>
                         <input id="roundMinutes" type="number" min="0" max="120" value="2" />
                     </div>
+
                     <div>
                         <label for="roundSeconds">Secondes par round</label>
                         <input id="roundSeconds" type="number" min="0" max="59" value="0" />
                     </div>
+
                     <div>
                         <label for="breakMinutes">Minutes de pause</label>
                         <input id="breakMinutes" type="number" min="0" max="120" value="1" />
                     </div>
+
                     <div>
                         <label for="breakSeconds">Secondes de pause</label>
                         <input id="breakSeconds" type="number" min="0" max="59" value="0" />
                     </div>
                 </div>
+
                 <div class="separator"></div>
+
                 <div class="actions">
                     <button id="applyConfigBtn" class="btn-green">Appliquer</button>
                     <button id="resetSessionBtn" class="btn-red">Réinitialiser</button>
                 </div>
             </div>
 
-            <!--Contrôle-->
             <div class="block">
                 <h2>Contrôle</h2>
+
                 <div class="actions-3">
                     <button id="startBtn" class="btn-green">Start</button>
                     <button id="pauseBtn" class="btn-orange">Pause</button>
                     <button id="resumeBtn" class="btn-blue">Reprendre</button>
                 </div>
+
                 <div style="height:10px"></div>
+
                 <div class="actions-4">
                     <button id="prevBtn" class="btn-dark">Round -</button>
                     <button id="nextBtn" class="btn-dark">Round +</button>
                     <button id="breakBtn" class="btn-dark">Pause now</button>
                     <button id="roundBtn" class="btn-dark">Round now</button>
                 </div>
+
                 <div style="height:10px"></div>
+
                 <div class="actions">
                     <button id="add10Btn" class="btn-dark">+10 sec</button>
                     <button id="sub10Btn" class="btn-dark">-10 sec</button>
                 </div>
+
                 <div class="separator"></div>
+
                 <p id="liveStateText" class="muted">Statut : prêt</p>
                 <p id="liveRoundText" class="muted">Round : 1 / 3</p>
             </div>
 
-            <!--Presets-->
             <div class="block">
                 <h2>Presets</h2>
+
                 <div class="grid grid-2">
                     <div>
                         <label for="presetName">Nom du preset</label>
                         <input id="presetName" type="text" placeholder="Ex: Boxe amateur" />
                     </div>
+
                     <div>
                         <label>Stockage</label>
                         <input type="text" value="Sauvegardé dans ce navigateur" disabled />
                     </div>
                 </div>
+
                 <div style="height:10px"></div>
+
                 <div class="actions">
                     <button id="savePresetBtn" class="btn-green">Sauvegarder preset</button>
-                    <button id="loadDefaultsBtn" class="btn-dark">Ajouter presets exemples</button>
+                    <button id="loadDefaultsBtn" class="btn-dark hidden" type="button">Presets intégrés</button>
                 </div>
+
                 <div style="height:14px"></div>
+
                 <div id="presetList" class="preset-list"></div>
             </div>
-
         </aside>
 
-        <!--View-->
         <main class="preview">
             <div class="timer-screen">
                 <div class="tag">Aperçu de la fenêtre d’affichage</div>
+
                 <div class="logo-box">
                     <img id="previewTopLogo" class="logo-top hidden" alt="Logo principal" />
                 </div>
-                <div id="previewEventName" class="phase">ÉVÉNEMENT</div>
-                <div id="previewConfigLabel" class="round-label">Événement</div>
+
+                <div id="previewEventName" class="phase">THE CHALLENGERS</div>
+                <div id="previewConfigLabel" class="round-label">THE CHALLENGERS</div>
                 <div id="previewRoundLabel" class="round-label">ROUND 1 / 3</div>
                 <div id="previewTime" class="time">02:00</div>
+
                 <div class="logo-box">
                     <img id="previewBottomLogo" class="logo-bottom hidden" alt="Logo bas" />
                 </div>
+
                 <div id="previewStatus" class="status">Prêt à démarrer</div>
                 <div class="footer-note">La vraie sortie rétroprojecteur s’ouvre dans une seconde fenêtre</div>
             </div>
@@ -493,8 +515,9 @@
             <div class="logo-box">
                 <img id="displayTopLogo" class="logo-top hidden" alt="Logo principal" />
             </div>
-            <div id="displayEventName" class="phase">ÉVÉNEMENT</div>
-            <div id="displayConfigLabel" class="round-label">Événement</div>
+
+            <div id="displayEventName" class="phase">THE CHALLENGERS</div>
+            <div id="displayConfigLabel" class="round-label">THE CHALLENGERS</div>
             <div id="displayRoundLabel" class="round-label">ROUND 1 / 3</div>
             <div id="displayTime" class="time">02:00</div>
             <p>THE CHALLENGERS</p>
@@ -503,21 +526,118 @@
     </div>
 
     <script>
-        const STORAGE_KEY_PRESETS = 'event_timer_presets_v6';
-        const CHANNEL_NAME = 'event_timer_channel_v6';
+        const STORAGE_KEY_PRESETS = 'event_timer_custom_presets_v8';
+        const CHANNEL_NAME = 'event_timer_channel_v8';
         const DISPLAY_PARAM = 'display';
 
-        // Remplace simplement ces deux chemins par tes vrais logos.
-        // Exemple : '/logo-event.png' ou './assets/logo-event.png'
         const TOP_LOGO_URL = '/img/logo2026_black.png';
-        const BOTTOM_LOGO_URL = '/logo-bottom.png';
+        const BOTTOM_LOGO_URL = '';
+
+        const SOUND_URLS = {
+            start: '/sounds/start.mp3',
+            warning: '/sounds/warning.mp3',
+            end: '/sounds/end.mp3'
+        };
+
+        const DEFAULT_PRESETS = [
+            {
+                id: 'default-minimes-cadets',
+                name: 'Minimes et Cadets',
+                eventName: 'Minimes et Cadets',
+                totalRounds: 3,
+                roundDuration: 120,
+                breakDuration: 70
+            },
+            {
+                id: 'default-junior-senior',
+                name: 'Junior & Senior',
+                eventName: 'Junior & Senior',
+                totalRounds: 3,
+                roundDuration: 180,
+                breakDuration: 70
+            },
+            {
+                id: 'default-entracte',
+                name: 'Entracte',
+                eventName: 'Entracte',
+                totalRounds: 1,
+                roundDuration: 600,
+                breakDuration: 0
+            },
+            {
+                id: 'default-pause-repas',
+                name: 'Pause repas',
+                eventName: 'Pause repas',
+                totalRounds: 1,
+                roundDuration: 2700,
+                breakDuration: 0
+            }
+        ];
+
+        let currentAudio = null;
+
+        function stopCurrentSound(resetTime = true) {
+            if (!currentAudio) return;
+
+            currentAudio.pause();
+
+            if (resetTime) {
+                currentAudio.currentTime = 0;
+            }
+
+            currentAudio = null;
+        }
+
+        function pauseCurrentSound() {
+            if (!currentAudio) return;
+
+            currentAudio.pause();
+        }
+
+        function playSound(type) {
+            const src = SOUND_URLS[type];
+
+            if (!src) return;
+
+            stopCurrentSound(true);
+
+            const audio = new Audio(src);
+
+            audio.volume = 1;
+            audio.currentTime = 0;
+            currentAudio = audio;
+
+            audio.addEventListener('ended', () => {
+                if (currentAudio === audio) {
+                    currentAudio = null;
+                }
+            });
+
+            audio.play().catch(() => {
+                if (currentAudio === audio) {
+                    currentAudio = null;
+                }
+            });
+        }
+
+        function playStartSound() {
+            playSound('start');
+        }
+
+        function playWarningSound() {
+            playSound('warning');
+        }
+
+        function playEndSound() {
+            playSound('end');
+        }
 
         const params = new URLSearchParams(window.location.search);
         const isDisplayMode = params.get(DISPLAY_PARAM) === '1';
 
         const defaultState = {
             configLabel: 'THE CHALLENGERS',
-            eventName: 'The challengers',
+            eventName: 'The Challengers',
             totalRounds: 3,
             roundDuration: 120,
             breakDuration: 60,
@@ -537,15 +657,15 @@
             lastTickTs: null
         };
 
-        const channel = 'BroadcastChannel' in window ? new BroadcastChannel(CHANNEL_NAME) : null;
-        const audioCtx = window.AudioContext
-            ? new AudioContext()
-            : (window.webkitAudioContext ? new webkitAudioContext() : null);
+        const channel = 'BroadcastChannel' in window
+            ? new BroadcastChannel(CHANNEL_NAME)
+            : null;
 
         function formatTime(totalSeconds) {
             const safe = Math.max(0, totalSeconds);
             const minutes = Math.floor(safe / 60);
             const seconds = safe % 60;
+
             return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
         }
 
@@ -568,7 +688,11 @@
                 return snapshot.mode === 'round' ? 'Round en cours' : 'Pause en cours';
             }
 
-            if (snapshot.timeLeft === 0 && snapshot.mode === 'round' && snapshot.currentRound >= snapshot.totalRounds) {
+            if (
+                snapshot.timeLeft === 0 &&
+                snapshot.mode === 'round' &&
+                snapshot.currentRound >= snapshot.totalRounds
+            ) {
                 return 'Terminé';
             }
 
@@ -597,53 +721,6 @@
             };
         }
 
-        function playBeep(config = {}) {
-            if (!audioCtx) return;
-
-            const {
-                frequency = 880,
-                duration = 0.18,
-                type = 'sine',
-                volume = 0.08
-            } = config;
-
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => { });
-            }
-
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-
-            osc.type = type;
-            osc.frequency.value = frequency;
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            const now = audioCtx.currentTime;
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-            osc.start(now);
-            osc.stop(now + duration + 0.02);
-        }
-
-        function playStartSound() {
-            playBeep({ frequency: 880, duration: 0.12, type: 'square', volume: 0.06 });
-            setTimeout(() => playBeep({ frequency: 1174, duration: 0.14, type: 'square', volume: 0.06 }), 120);
-        }
-
-        function playWarningSound() {
-            playBeep({ frequency: 740, duration: 0.1, type: 'triangle', volume: 0.07 });
-            setTimeout(() => playBeep({ frequency: 740, duration: 0.1, type: 'triangle', volume: 0.07 }), 140);
-            setTimeout(() => playBeep({ frequency: 740, duration: 0.1, type: 'triangle', volume: 0.07 }), 280);
-        }
-
-        function playEndSound() {
-            playBeep({ frequency: 440, duration: 0.22, type: 'sawtooth', volume: 0.09 });
-            setTimeout(() => playBeep({ frequency: 330, duration: 0.28, type: 'sawtooth', volume: 0.09 }), 220);
-        }
-
         function updateLogoSlot(imageEl, textEl, logoUrl, fallbackText, isBreak) {
             if (logoUrl && !isBreak) {
                 imageEl.src = logoUrl;
@@ -657,6 +734,16 @@
             }
         }
 
+        function updateBottomLogo(imageEl, logoUrl) {
+            if (logoUrl) {
+                imageEl.src = logoUrl;
+                imageEl.classList.remove('hidden');
+            } else {
+                imageEl.removeAttribute('src');
+                imageEl.classList.add('hidden');
+            }
+        }
+
         function setupDisplayMode() {
             document.getElementById('displayApp').classList.remove('hidden');
 
@@ -667,15 +754,15 @@
                 const timeEl = document.getElementById('displayTime');
                 const statusEl = document.getElementById('displayStatus');
                 const topLogoEl = document.getElementById('displayTopLogo');
-                const bottomLogoEl = document.getElementById('displayBottomLogo');
+
                 const isBreak = snapshot.mode === 'break';
                 const fallbackText = isBreak ? 'PAUSE' : snapshot.eventName.toUpperCase();
 
                 updateLogoSlot(topLogoEl, phaseEl, snapshot.topLogo, fallbackText, isBreak);
+
                 configEl.textContent = snapshot.configLabel || 'Événement';
                 roundEl.textContent = 'ROUND ' + snapshot.currentRound + ' / ' + snapshot.totalRounds;
                 timeEl.textContent = formatTime(snapshot.timeLeft);
-                updateBottomLogo(bottomLogoEl, snapshot.bottomLogo);
                 statusEl.textContent = getStatusText(snapshot);
             }
 
@@ -732,12 +819,14 @@
             function getRoundDurationFromInputs() {
                 const min = Number(els.roundMinutes.value) || 0;
                 const sec = Number(els.roundSeconds.value) || 0;
+
                 return (min * 60) + sec;
             }
 
             function getBreakDurationFromInputs() {
                 const min = Number(els.breakMinutes.value) || 0;
                 const sec = Number(els.breakSeconds.value) || 0;
+
                 return (min * 60) + sec;
             }
 
@@ -760,10 +849,11 @@
                 const statusText = getStatusText(state);
 
                 updateLogoSlot(els.previewTopLogo, els.previewEventName, state.topLogo, fallbackText, isBreak);
+                updateBottomLogo(els.previewBottomLogo, state.bottomLogo);
+
                 els.previewConfigLabel.textContent = configText;
                 els.previewRoundLabel.textContent = roundText;
                 els.previewTime.textContent = timeText;
-                updateBottomLogo(els.previewBottomLogo, state.bottomLogo);
                 els.previewStatus.textContent = statusText;
 
                 els.liveStateText.textContent = 'Statut : ' + statusText;
@@ -771,12 +861,12 @@
             }
 
             function broadcastState() {
-                if (channel) {
-                    channel.postMessage({
-                        type: 'timer-update',
-                        state: getSnapshot()
-                    });
-                }
+                if (!channel) return;
+
+                channel.postMessage({
+                    type: 'timer-update',
+                    state: getSnapshot()
+                });
             }
 
             function stopTimerLoop() {
@@ -784,6 +874,7 @@
                     clearInterval(state.timerInterval);
                     state.timerInterval = null;
                 }
+
                 state.lastTickTs = null;
             }
 
@@ -797,6 +888,7 @@
                     state.isPaused = false;
                     state.timeLeft = 0;
                     stopTimerLoop();
+
                     return;
                 }
 
@@ -807,6 +899,7 @@
 
             function handleBreakEnd() {
                 stopTimerLoop();
+
                 state.isRunning = false;
                 state.isPaused = false;
                 state.mode = 'round';
@@ -817,6 +910,7 @@
 
             function startTimerLoop() {
                 stopTimerLoop();
+
                 state.lastTickTs = Date.now();
 
                 state.timerInterval = setInterval(() => {
@@ -830,7 +924,12 @@
                     const previousTime = state.timeLeft;
                     state.timeLeft = Math.max(0, state.timeLeft - elapsed);
 
-                    if (!state.warned10 && previousTime > 10 && state.timeLeft <= 10 && state.timeLeft > 0) {
+                    if (
+                        !state.warned10 &&
+                        previousTime > 10 &&
+                        state.timeLeft <= 10 &&
+                        state.timeLeft > 0
+                    ) {
                         state.warned10 = true;
                         playWarningSound();
                     }
@@ -853,12 +952,9 @@
             function startTimer() {
                 if (state.isRunning) return;
 
-                if (audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume().catch(() => { });
-                }
-
                 state.isRunning = true;
                 state.isPaused = false;
+
                 resetWarningFlag();
                 playStartSound();
                 startTimerLoop();
@@ -871,6 +967,8 @@
 
                 state.isRunning = false;
                 state.isPaused = true;
+
+                pauseCurrentSound();
                 stopTimerLoop();
                 render();
                 broadcastState();
@@ -879,12 +977,9 @@
             function resumeTimer() {
                 if (!state.isPaused) return;
 
-                if (audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume().catch(() => { });
-                }
-
                 state.isRunning = true;
                 state.isPaused = false;
+
                 resetWarningFlag();
                 playStartSound();
                 startTimerLoop();
@@ -893,13 +988,17 @@
             }
 
             function applyConfig() {
-                state.eventName = (els.eventName.value || 'Événement').trim();
-                state.configLabel = (els.eventName.value || 'Événement').trim();
+                const eventName = (els.eventName.value || 'Événement').trim();
+
+                state.eventName = eventName;
+                state.configLabel = eventName;
                 state.totalRounds = Math.max(1, Math.min(99, Number(els.roundsCount.value) || 1));
                 state.roundDuration = Math.max(1, getRoundDurationFromInputs());
                 state.breakDuration = Math.max(0, getBreakDurationFromInputs());
 
                 stopTimerLoop();
+                stopCurrentSound(true);
+
                 state.currentRound = 1;
                 state.mode = 'round';
                 state.timeLeft = state.roundDuration;
@@ -913,6 +1012,8 @@
 
             function resetSession() {
                 stopTimerLoop();
+                stopCurrentSound(true);
+
                 state.currentRound = 1;
                 state.mode = 'round';
                 state.timeLeft = state.roundDuration;
@@ -932,6 +1033,8 @@
                 state.isPaused = false;
                 state.warned10 = false;
 
+                stopTimerLoop();
+                stopCurrentSound(true);
                 render();
                 broadcastState();
             }
@@ -944,6 +1047,8 @@
                 state.isPaused = false;
                 state.warned10 = false;
 
+                stopTimerLoop();
+                stopCurrentSound(true);
                 render();
                 broadcastState();
             }
@@ -955,6 +1060,8 @@
                 state.isPaused = false;
                 state.warned10 = state.timeLeft <= 10;
 
+                stopTimerLoop();
+                stopCurrentSound(true);
                 render();
                 broadcastState();
             }
@@ -966,6 +1073,8 @@
                 state.isPaused = false;
                 state.warned10 = false;
 
+                stopTimerLoop();
+                stopCurrentSound(true);
                 render();
                 broadcastState();
             }
@@ -978,17 +1087,33 @@
                 broadcastState();
             }
 
-            function loadPresets() {
+            function loadCustomPresets() {
                 try {
                     const raw = localStorage.getItem(STORAGE_KEY_PRESETS);
+
                     return raw ? JSON.parse(raw) : [];
                 } catch {
                     return [];
                 }
             }
 
+            function loadPresets() {
+                const customPresets = loadCustomPresets().filter(item => {
+                    return !String(item.id).startsWith('default-');
+                });
+
+                return [
+                    ...DEFAULT_PRESETS,
+                    ...customPresets
+                ];
+            }
+
             function savePresets(presets) {
-                localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(presets));
+                const customPresets = presets.filter(item => {
+                    return !String(item.id).startsWith('default-');
+                });
+
+                localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(customPresets));
             }
 
             function escapeHtml(value) {
@@ -1002,6 +1127,7 @@
 
             function renderPresetList() {
                 const presets = loadPresets();
+
                 els.presetList.innerHTML = '';
 
                 if (!presets.length) {
@@ -1012,17 +1138,29 @@
                 presets.forEach((preset) => {
                     const item = document.createElement('div');
                     item.className = 'preset-item';
+
                     item.innerHTML = `
             <div class="preset-title">${escapeHtml(preset.name)}</div>
-            <div class="preset-meta">${escapeHtml(preset.eventName)}, ${preset.totalRounds} rounds, ${formatTime(preset.roundDuration)}, pause ${formatTime(preset.breakDuration)}</div>
+            <div class="preset-meta">
+              ${escapeHtml(preset.eventName)},
+              ${preset.totalRounds} rounds,
+              ${formatTime(preset.roundDuration)},
+              pause ${formatTime(preset.breakDuration)}
+            </div>
             <div class="actions">
               <button class="btn-blue" data-load="${preset.id}">Charger</button>
-              <button class="btn-red" data-delete="${preset.id}">Supprimer</button>
+              ${String(preset.id).startsWith('default-')
+                ? '<button class="btn-dark" type="button" disabled>Intégré</button>'
+                : `<button class="btn-red" data-delete="${preset.id}">Supprimer</button>`}
             </div>
           `;
 
                     item.querySelector('[data-load]').addEventListener('click', () => applyPreset(preset.id));
-                    item.querySelector('[data-delete]').addEventListener('click', () => deletePreset(preset.id));
+
+                    const deleteButton = item.querySelector('[data-delete]');
+                    if (deleteButton) {
+                        deleteButton.addEventListener('click', () => deletePreset(preset.id));
+                    }
 
                     els.presetList.appendChild(item);
                 });
@@ -1042,22 +1180,25 @@
                     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
                     name,
                     eventName: (els.eventName.value || 'Événement').trim(),
-
                     totalRounds: Math.max(1, Number(els.roundsCount.value) || 1),
                     roundDuration: Math.max(1, getRoundDurationFromInputs()),
                     breakDuration: Math.max(0, getBreakDurationFromInputs())
                 });
 
                 savePresets(presets);
+
                 els.presetName.value = '';
+
                 renderPresetList();
             }
 
             function applyPreset(id) {
                 const preset = loadPresets().find(item => item.id === id);
+
                 if (!preset) return;
 
                 stopTimerLoop();
+                stopCurrentSound(true);
 
                 state.eventName = preset.eventName;
                 state.configLabel = preset.eventName || 'Événement';
@@ -1077,27 +1218,26 @@
             }
 
             function deletePreset(id) {
-                savePresets(loadPresets().filter(item => item.id !== id));
+                if (String(id).startsWith('default-')) {
+                    alert('Ce preset est intégré au timer et ne peut pas être supprimé.');
+                    return;
+                }
+
+                const presets = loadCustomPresets().filter(item => item.id !== id);
+
+                savePresets(presets);
                 renderPresetList();
             }
 
             function addDefaultPresets() {
-                const presets = loadPresets();
-                const map = new Map(presets.map(item => [item.id, item]));
-
-                [
-                    { id: 'sample-1', name: 'Boxe 3x2', eventName: 'Boxe', totalRounds: 3, roundDuration: 120, breakDuration: 60 },
-                    { id: 'sample-2', name: 'Boxe 3x3', eventName: 'Combat', totalRounds: 3, roundDuration: 180, breakDuration: 60 },
-                    { id: 'sample-3', name: 'Circuit 10x45', eventName: 'Circuit', totalRounds: 10, roundDuration: 45, breakDuration: 15 }
-                ].forEach(item => map.set(item.id, item));
-
-                savePresets(Array.from(map.values()));
                 renderPresetList();
             }
 
             function openDisplayWindow() {
                 const url = new URL(window.location.href);
+
                 url.searchParams.set(DISPLAY_PARAM, '1');
+
                 window.open(url.toString(), 'event-timer-display', 'width=1280,height=800');
             }
 
@@ -1134,6 +1274,7 @@
             document.addEventListener('keydown', (event) => {
                 const tag = document.activeElement ? document.activeElement.tagName : '';
                 const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+
                 if (isTyping) return;
 
                 if (event.code === 'Space') {
@@ -1160,6 +1301,7 @@
                 if (event.key.toLowerCase() === 'f') openDisplayWindow();
             });
 
+            addDefaultPresets();
             syncInputsFromState();
             renderPresetList();
             render();
