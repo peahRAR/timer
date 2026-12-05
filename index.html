@@ -3,7 +3,10 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <title>Timer événement</title>
 
     <style>
@@ -339,9 +342,230 @@
             max-height: 110px;
         }
 
+        /* ===== Vue timer mobile / plein écran ===== */
+        .btn-mobile {
+            width: 100%;
+            margin-top: 10px;
+            padding: 16px;
+            font-size: 17px;
+        }
+
+        .mobile-timer {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            color: #000000;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s;
+        }
+
+        .mobile-timer.is-break {
+            background: #fef2f2;
+        }
+
+        .mobile-timer.is-flash {
+            animation: m-flash 0.5s ease-in-out 6;
+        }
+
+        @keyframes m-flash {
+            50% {
+                background: #fde047;
+            }
+        }
+
+        .m-main-area {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+        }
+
+        .m-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .m-topbar button {
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 10px;
+        }
+
+        .m-badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            color: #374151;
+            text-align: center;
+        }
+
+        .m-badge.ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .m-badge.ko {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .m-screen {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2dvh;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .m-logo {
+            max-width: 80%;
+            max-height: 12dvh;
+            object-fit: contain;
+        }
+
+        .m-screen .phase {
+            font-size: clamp(22px, 6vw, 48px);
+            color: #111111;
+        }
+
+        .m-screen .phase.break {
+            color: #dc2626;
+        }
+
+        .m-screen .round-label {
+            font-size: clamp(20px, 5.5vw, 40px);
+            color: #111111;
+        }
+
+        .m-time {
+            font-size: min(28vw, 26dvh);
+            line-height: 0.9;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: #000000;
+        }
+
+        .m-time.warn {
+            color: #dc2626;
+        }
+
+        .m-screen .status {
+            font-size: clamp(16px, 4.5vw, 26px);
+            color: #444444;
+        }
+
+        .m-controls {
+            display: grid;
+            gap: 8px;
+            padding: 10px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+            background: var(--bg);
+        }
+
+        .m-controls button {
+            min-height: 48px;
+            font-size: 15px;
+            padding: 10px 6px;
+        }
+
+        .m-controls .m-main {
+            min-height: 64px;
+            font-size: 22px;
+            letter-spacing: 0.05em;
+        }
+
+        .m-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .m-row.three {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        /* Téléphone à l'horizontale : chrono à gauche, contrôles à droite */
+        @media (orientation: landscape) and (max-height: 600px) {
+            .mobile-timer {
+                flex-direction: row;
+            }
+
+            .m-controls {
+                width: 42%;
+                max-width: 380px;
+                align-content: center;
+                overflow-y: auto;
+                padding-top: max(10px, env(safe-area-inset-top));
+            }
+
+            .m-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .m-time {
+                font-size: min(17vw, 40dvh);
+            }
+
+            .m-logo {
+                max-height: 14dvh;
+            }
+
+            .m-screen .phase,
+            .m-screen .round-label {
+                font-size: clamp(16px, 3.2vw, 32px);
+            }
+        }
+
         @media (max-width: 980px) {
             .app {
                 grid-template-columns: 1fr;
+            }
+
+            /* Sur téléphone : pas d'aperçu ni de 2e fenêtre, on utilise la vue plein écran */
+            .preview,
+            #openDisplayBtn,
+            #toggleHelpBtn,
+            #helpBox {
+                display: none !important;
+            }
+
+            /* Presets remontés juste après le bouton du timer */
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .sidebar > .block:first-child {
+                order: -2;
+            }
+
+            .sidebar > .block:last-child {
+                order: -1;
+            }
+
+            .sidebar {
+                padding: 12px;
+            }
+
+            .actions-4 {
+                grid-template-columns: repeat(2, 1fr);
             }
 
             .sidebar {
@@ -370,6 +594,11 @@
                     <button id="openDisplayBtn" class="btn-blue">Ouvrir la fenêtre d’affichage</button>
                     <button id="toggleHelpBtn" class="btn-dark">Aide raccourcis</button>
                 </div>
+
+                <button id="openMobileBtn" class="btn-green btn-mobile">Timer plein écran avec contrôles</button>
+                <p class="small" style="margin:8px 0 0">
+                    Sur téléphone : garde l’écran allumé et active les sons. Charger un preset ouvre directement le timer.
+                </p>
             </div>
 
             <div id="helpBox" class="block hidden">
@@ -525,12 +754,45 @@
         </div>
     </div>
 
+    <div id="mobileApp" class="mobile-timer hidden">
+        <div class="m-main-area">
+            <div class="m-topbar">
+                <button id="mExitBtn" class="btn-dark" type="button">Réglages</button>
+                <span id="mWakeBadge" class="m-badge">Écran…</span>
+                <button id="mTestSoundBtn" class="btn-dark" type="button">Test son</button>
+            </div>
+
+            <div class="m-screen">
+                <img id="mTopLogo" class="m-logo hidden" alt="Logo principal" />
+                <div id="mPhase" class="phase">THE CHALLENGERS</div>
+                <div id="mRound" class="round-label">ROUND 1 / 3</div>
+                <div id="mTime" class="m-time">02:00</div>
+                <div id="mStatus" class="status">Prêt à démarrer</div>
+            </div>
+        </div>
+
+        <div class="m-controls">
+            <button id="mMainBtn" class="btn-green m-main" type="button">START</button>
+            <div class="m-row">
+                <button id="mPrevBtn" class="btn-dark" type="button">Round -</button>
+                <button id="mNextBtn" class="btn-dark" type="button">Round +</button>
+                <button id="mBreakBtn" class="btn-dark" type="button">Pause now</button>
+                <button id="mRoundBtn" class="btn-dark" type="button">Round now</button>
+            </div>
+            <div class="m-row three">
+                <button id="mSub10Btn" class="btn-dark" type="button">-10 s</button>
+                <button id="mResetBtn" class="btn-red" type="button">Reset</button>
+                <button id="mAdd10Btn" class="btn-dark" type="button">+10 s</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const STORAGE_KEY_PRESETS = 'event_timer_custom_presets_v8';
         const CHANNEL_NAME = 'event_timer_channel_v8';
         const DISPLAY_PARAM = 'display';
 
-        const TOP_LOGO_URL = '/img/logo2026_black.png';
+        const TOP_LOGO_URL = '/img/logo2026_Black.png';
         const BOTTOM_LOGO_URL = '';
 
         const SOUND_URLS = {
@@ -574,49 +836,172 @@
             }
         ];
 
-        let currentAudio = null;
+        /*
+         * Moteur audio compatible mobile.
+         * Les navigateurs mobiles bloquent audio.play() s'il n'est pas déclenché par un geste
+         * (c'était le cas des sons "alerte" et "fin", lancés par le setInterval).
+         * Solution : un AudioContext déverrouillé au premier toucher, sons pré-décodés,
+         * puis lecture possible à tout moment. Repli sur des <audio> pré-chargés.
+         */
+        const audioEngine = {
+            ctx: null,
+            buffers: {},
+            elements: {},
+            current: null,
+            unlocked: false
+        };
 
-        function stopCurrentSound(resetTime = true) {
-            if (!currentAudio) return;
-
-            currentAudio.pause();
-
-            if (resetTime) {
-                currentAudio.currentTime = 0;
+        function getAudioElement(type) {
+            if (!audioEngine.elements[type] && SOUND_URLS[type]) {
+                const el = new Audio(SOUND_URLS[type]);
+                el.preload = 'auto';
+                audioEngine.elements[type] = el;
             }
 
-            currentAudio = null;
+            return audioEngine.elements[type];
+        }
+
+        function loadAudioBuffers() {
+            const ctx = audioEngine.ctx;
+
+            Object.keys(SOUND_URLS).forEach((type) => {
+                if (!SOUND_URLS[type] || audioEngine.buffers[type]) return;
+
+                fetch(SOUND_URLS[type])
+                    .then(res => res.arrayBuffer())
+                    .then(data => new Promise((resolve, reject) => {
+                        // forme callback pour les anciens Safari
+                        const result = ctx.decodeAudioData(data, resolve, reject);
+                        if (result && result.then) result.then(resolve, reject);
+                    }))
+                    .then((buffer) => {
+                        audioEngine.buffers[type] = buffer;
+                    })
+                    .catch(() => {});
+            });
+        }
+
+        function unlockAudio() {
+            try {
+                if (navigator.audioSession) {
+                    // iOS 17+ : joue même si le bouton silencieux est activé
+                    navigator.audioSession.type = 'playback';
+                }
+            } catch { }
+
+            const AC = window.AudioContext || window.webkitAudioContext;
+
+            if (AC && !audioEngine.ctx) {
+                try {
+                    audioEngine.ctx = new AC();
+                    loadAudioBuffers();
+                } catch {
+                    audioEngine.ctx = null;
+                }
+            }
+
+            if (audioEngine.ctx && audioEngine.ctx.state !== 'running') {
+                audioEngine.ctx.resume().catch(() => {});
+            }
+
+            if (audioEngine.ctx && !audioEngine.unlocked) {
+                // son vide pour "réveiller" la sortie audio sur iOS
+                try {
+                    const silent = audioEngine.ctx.createBuffer(1, 1, 22050);
+                    const src = audioEngine.ctx.createBufferSource();
+                    src.buffer = silent;
+                    src.connect(audioEngine.ctx.destination);
+                    src.start(0);
+                } catch { }
+            }
+
+            if (!audioEngine.unlocked) {
+                audioEngine.unlocked = true;
+
+                // Repli <audio> : on les débloque aussi pendant le geste
+                Object.keys(SOUND_URLS).forEach((type) => {
+                    const el = getAudioElement(type);
+                    if (!el) return;
+                    el.muted = true;
+                    el.play().then(() => {
+                        el.pause();
+                        el.currentTime = 0;
+                        el.muted = false;
+                    }).catch(() => {
+                        el.muted = false;
+                    });
+                });
+            }
+        }
+
+        ['touchend', 'click', 'keydown'].forEach((evt) => {
+            document.addEventListener(evt, unlockAudio, { capture: true, passive: true });
+        });
+
+        function stopCurrentSound() {
+            const current = audioEngine.current;
+
+            if (!current) return;
+
+            audioEngine.current = null;
+
+            try {
+                if (current.kind === 'buffer') {
+                    current.node.stop();
+                } else {
+                    current.node.pause();
+                    current.node.currentTime = 0;
+                }
+            } catch { }
         }
 
         function pauseCurrentSound() {
-            if (!currentAudio) return;
-
-            currentAudio.pause();
+            stopCurrentSound();
         }
 
         function playSound(type) {
-            const src = SOUND_URLS[type];
+            if (!SOUND_URLS[type]) return;
 
-            if (!src) return;
+            stopCurrentSound();
 
-            stopCurrentSound(true);
+            const ctx = audioEngine.ctx;
+            const buffer = audioEngine.buffers[type];
 
-            const audio = new Audio(src);
-
-            audio.volume = 1;
-            audio.currentTime = 0;
-            currentAudio = audio;
-
-            audio.addEventListener('ended', () => {
-                if (currentAudio === audio) {
-                    currentAudio = null;
+            if (ctx && buffer) {
+                if (ctx.state !== 'running') {
+                    ctx.resume().catch(() => {});
                 }
-            });
 
-            audio.play().catch(() => {
-                if (currentAudio === audio) {
-                    currentAudio = null;
-                }
+                const node = ctx.createBufferSource();
+                node.buffer = buffer;
+                node.connect(ctx.destination);
+                node.start(0);
+
+                const entry = { kind: 'buffer', node };
+                audioEngine.current = entry;
+                node.onended = () => {
+                    if (audioEngine.current === entry) audioEngine.current = null;
+                };
+
+                return;
+            }
+
+            const el = getAudioElement(type);
+            if (!el) return;
+
+            el.muted = false;
+            el.volume = 1;
+            el.currentTime = 0;
+
+            const entry = { kind: 'element', node: el };
+            audioEngine.current = entry;
+
+            el.onended = () => {
+                if (audioEngine.current === entry) audioEngine.current = null;
+            };
+
+            el.play().catch(() => {
+                if (audioEngine.current === entry) audioEngine.current = null;
             });
         }
 
@@ -630,6 +1015,19 @@
 
         function playEndSound() {
             playSound('end');
+
+            // Retour visuel / vibration en plus du son (vibration : Android uniquement)
+            try {
+                if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]);
+            } catch { }
+
+            const mobileApp = document.getElementById('mobileApp');
+            if (mobileApp) {
+                mobileApp.classList.remove('is-flash');
+                void mobileApp.offsetWidth;
+                mobileApp.classList.add('is-flash');
+                setTimeout(() => mobileApp.classList.remove('is-flash'), 3200);
+            }
         }
 
         const params = new URLSearchParams(window.location.search);
@@ -813,7 +1211,25 @@
                 presetName: document.getElementById('presetName'),
                 savePresetBtn: document.getElementById('savePresetBtn'),
                 loadDefaultsBtn: document.getElementById('loadDefaultsBtn'),
-                presetList: document.getElementById('presetList')
+                presetList: document.getElementById('presetList'),
+                openMobileBtn: document.getElementById('openMobileBtn'),
+                mobileApp: document.getElementById('mobileApp'),
+                mExitBtn: document.getElementById('mExitBtn'),
+                mWakeBadge: document.getElementById('mWakeBadge'),
+                mTestSoundBtn: document.getElementById('mTestSoundBtn'),
+                mTopLogo: document.getElementById('mTopLogo'),
+                mPhase: document.getElementById('mPhase'),
+                mRound: document.getElementById('mRound'),
+                mTime: document.getElementById('mTime'),
+                mStatus: document.getElementById('mStatus'),
+                mMainBtn: document.getElementById('mMainBtn'),
+                mPrevBtn: document.getElementById('mPrevBtn'),
+                mNextBtn: document.getElementById('mNextBtn'),
+                mBreakBtn: document.getElementById('mBreakBtn'),
+                mRoundBtn: document.getElementById('mRoundBtn'),
+                mSub10Btn: document.getElementById('mSub10Btn'),
+                mResetBtn: document.getElementById('mResetBtn'),
+                mAdd10Btn: document.getElementById('mAdd10Btn')
             };
 
             function getRoundDurationFromInputs() {
@@ -858,6 +1274,45 @@
 
                 els.liveStateText.textContent = 'Statut : ' + statusText;
                 els.liveRoundText.textContent = 'Round : ' + state.currentRound + ' / ' + state.totalRounds;
+
+                renderMobile(fallbackText, roundText, timeText, statusText, isBreak);
+            }
+
+            function isFinished() {
+                return !state.isRunning &&
+                    !state.isPaused &&
+                    state.mode === 'round' &&
+                    state.timeLeft === 0 &&
+                    state.currentRound >= state.totalRounds;
+            }
+
+            function renderMobile(fallbackText, roundText, timeText, statusText, isBreak) {
+                updateLogoSlot(els.mTopLogo, els.mPhase, state.topLogo, fallbackText, isBreak);
+
+                els.mRound.textContent = roundText;
+                els.mTime.textContent = timeText;
+                els.mStatus.textContent = statusText;
+                els.mTime.classList.toggle('warn', state.isRunning && state.timeLeft <= 10);
+                els.mobileApp.classList.toggle('is-break', isBreak);
+
+                let label = 'START';
+                let cls = 'btn-green';
+
+                if (state.isRunning) {
+                    label = 'PAUSE';
+                    cls = 'btn-orange';
+                } else if (state.isPaused) {
+                    label = 'REPRENDRE';
+                    cls = 'btn-blue';
+                } else if (isFinished()) {
+                    label = 'RECOMMENCER';
+                    cls = 'btn-blue';
+                }
+
+                if (els.mMainBtn.textContent !== label) {
+                    els.mMainBtn.textContent = label;
+                    els.mMainBtn.className = cls + ' m-main';
+                }
             }
 
             function broadcastState() {
@@ -1215,6 +1670,10 @@
                 syncInputsFromState();
                 render();
                 broadcastState();
+
+                if (isSmallScreen()) {
+                    openMobileView();
+                }
             }
 
             function deletePreset(id) {
@@ -1239,6 +1698,125 @@
                 url.searchParams.set(DISPLAY_PARAM, '1');
 
                 window.open(url.toString(), 'event-timer-display', 'width=1280,height=800');
+            }
+
+            /* ===== Vue mobile : plein écran + écran toujours allumé ===== */
+            let wakeLock = null;
+            let wantWakeLock = false;
+            const isSmallScreen = () => window.matchMedia('(max-width: 980px)').matches;
+
+            function setWakeBadge(text, cls) {
+                els.mWakeBadge.textContent = text;
+                els.mWakeBadge.className = 'm-badge' + (cls ? ' ' + cls : '');
+            }
+
+            async function requestWakeLock() {
+                if (!('wakeLock' in navigator)) {
+                    setWakeBadge('Veille non bloquée', 'ko');
+                    return;
+                }
+
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    setWakeBadge('Écran toujours allumé', 'ok');
+
+                    wakeLock.addEventListener('release', () => {
+                        wakeLock = null;
+                        if (wantWakeLock) setWakeBadge('Écran : reconnexion…', '');
+                    });
+                } catch {
+                    wakeLock = null;
+                    setWakeBadge('Veille non bloquée', 'ko');
+                }
+            }
+
+            function releaseWakeLock() {
+                wantWakeLock = false;
+
+                if (wakeLock) {
+                    wakeLock.release().catch(() => {});
+                    wakeLock = null;
+                }
+            }
+
+            // Le verrou est perdu quand on quitte l'onglet : on le reprend au retour
+            document.addEventListener('visibilitychange', () => {
+                if (wantWakeLock && document.visibilityState === 'visible' && !wakeLock) {
+                    requestWakeLock();
+                }
+            });
+
+            function isMobileViewOpen() {
+                return !els.mobileApp.classList.contains('hidden');
+            }
+
+            function openMobileView() {
+                unlockAudio();
+
+                els.mobileApp.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+
+                wantWakeLock = true;
+                requestWakeLock();
+
+                const root = document.documentElement;
+                const requestFs = root.requestFullscreen || root.webkitRequestFullscreen;
+
+                if (requestFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
+                    try {
+                        const result = requestFs.call(root, { navigationUI: 'hide' });
+                        if (result && result.catch) result.catch(() => {});
+                    } catch { }
+                }
+
+                // Le bouton "retour" du téléphone revient aux réglages au lieu de quitter le site
+                if (!history.state || !history.state.mobileTimer) {
+                    history.pushState({ mobileTimer: true }, '');
+                }
+
+                render();
+            }
+
+            function closeMobileView(fromHistory = false) {
+                if (!isMobileViewOpen()) return;
+
+                els.mobileApp.classList.add('hidden');
+                document.body.style.overflow = '';
+
+                releaseWakeLock();
+
+                const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+                if (exitFs && (document.fullscreenElement || document.webkitFullscreenElement)) {
+                    try {
+                        const result = exitFs.call(document);
+                        if (result && result.catch) result.catch(() => {});
+                    } catch { }
+                }
+
+                if (!fromHistory && history.state && history.state.mobileTimer) {
+                    history.back();
+                }
+            }
+
+            window.addEventListener('popstate', () => {
+                if (isMobileViewOpen()) closeMobileView(true);
+            });
+
+            // Évite de fermer / recharger la page par erreur pendant un round
+            window.addEventListener('beforeunload', (event) => {
+                if (state.isRunning || state.isPaused) {
+                    event.preventDefault();
+                    event.returnValue = '';
+                }
+            });
+
+            function mainMobileAction() {
+                if (isFinished()) {
+                    resetSession();
+                    return;
+                }
+
+                togglePauseResume();
             }
 
             function togglePauseResume() {
@@ -1270,6 +1848,21 @@
             els.toggleHelpBtn.addEventListener('click', () => els.helpBox.classList.toggle('hidden'));
             els.savePresetBtn.addEventListener('click', saveCurrentAsPreset);
             els.loadDefaultsBtn.addEventListener('click', addDefaultPresets);
+
+            els.openMobileBtn.addEventListener('click', openMobileView);
+            els.mExitBtn.addEventListener('click', () => closeMobileView());
+            els.mTestSoundBtn.addEventListener('click', playEndSound);
+            els.mMainBtn.addEventListener('click', mainMobileAction);
+            els.mPrevBtn.addEventListener('click', forcePrevRound);
+            els.mNextBtn.addEventListener('click', forceNextRound);
+            els.mBreakBtn.addEventListener('click', forceBreak);
+            els.mRoundBtn.addEventListener('click', forceRound);
+            els.mSub10Btn.addEventListener('click', () => addSeconds(-10));
+            els.mAdd10Btn.addEventListener('click', () => addSeconds(10));
+            els.mResetBtn.addEventListener('click', () => {
+                if (state.isRunning && !confirm('Réinitialiser le timer en cours ?')) return;
+                resetSession();
+            });
 
             document.addEventListener('keydown', (event) => {
                 const tag = document.activeElement ? document.activeElement.tagName : '';
